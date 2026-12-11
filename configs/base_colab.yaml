@@ -34,7 +34,7 @@ train:
   lr_patience: 2
   lr_factor: 0.5
   early_stop_patience: 5
-  select_metric: wooacc
+  select_metric: ooacc
   amp: true
   grad_clip: 1.0
   num_workers: 2
