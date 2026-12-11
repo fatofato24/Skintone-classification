@@ -1,0 +1,10 @@
+torch>=2.3
+torchvision
+timm>=1.0
+albumentations==2.0.8
+opencv-python-headless
+numpy
+pandas
+scikit-learn
+pyyaml
+pytest

@@ -1,0 +1,6 @@
+# V3: V0 + lighting-consistency loss (two views, second one re-lit; symmetric KL). Tests H3. ~2x cost per epoch.
+base: base_colab.yaml
+name: v3_consist
+train:
+  consistency_weight: 1.0
+  light_strength: 1.0

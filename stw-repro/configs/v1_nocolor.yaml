@@ -1,0 +1,6 @@
+# V1: same as V0 but NO colour augmentation (brightness/contrast, hue/saturation). Tests H2: colour jitter = label noise.
+base: base_colab.yaml
+name: v1_nocolor
+augment:
+  brightness_contrast: 0.0
+  hue_sat: 0.0

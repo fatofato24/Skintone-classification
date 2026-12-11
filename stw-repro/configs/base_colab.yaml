@@ -1,0 +1,56 @@
+# Shared settings for ALL variants (Colab paths). Variant files only list what they change.
+# [BUDGET] epochs/patience are shorter than the baseline file because we have days, not weeks;
+# they are identical for every variant, so comparisons stay fair.
+name: base
+seed: 42
+output_dir: /content/drive/MyDrive/stw_runs     # override per member with:  --out /content/drive/MyDrive/stw_runs/A
+
+data:
+  image_root: /content/data/images/all_cropped_images_by_class
+  path_column: paths
+  splits_dir: /content/data/splits_ours/ind
+  train_split: holdout_train
+  val_split: holdout_val
+  test_split: test
+
+model:
+  arch: vit_small_patch16_224
+  pretrained: true
+  finetune: full
+  img_size: 224
+  drop_path: 0.0
+
+train:
+  loss: ce
+  ordinal_mode: argmax
+  soft_sigma: 1.0
+  consistency_weight: 0.0      # > 0 turns on the lighting-consistency loss (doubles the cost per step)
+  light_strength: 1.0
+  optimizer: adamw
+  lr: 5.0e-5
+  weight_decay: 0.05
+  batch_size: 64
+  epochs: 20
+  lr_patience: 2
+  lr_factor: 0.5
+  early_stop_patience: 5
+  select_metric: wooacc
+  amp: true
+  grad_clip: 1.0
+  num_workers: 2
+
+augment:
+  hflip: 0.5
+  vflip: 0.0
+  affine: 0.7
+  rotate: 15
+  translate: 0.1
+  scale: [0.9, 1.1]
+  brightness_contrast: 0.5
+  hue_sat: 0.3
+  noise: 0.2
+  blur: 0.2
+  grid_shuffle: 0.0
+  coarse_dropout: 0.3
+
+external: []

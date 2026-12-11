@@ -1,0 +1,3 @@
+# V0: the reproduced baseline (plain CE, our assumed augmentation). Reference for every comparison.
+base: base_colab.yaml
+name: v0_baseline

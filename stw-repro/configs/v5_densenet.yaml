@@ -1,0 +1,6 @@
+# V5 (optional): V0 with DenseNet121 instead of ViT-S/16 (architecture check; the paper's best CNN on STW).
+base: base_colab.yaml
+name: v5_densenet
+model:
+  arch: densenet121
+  pretrained: true

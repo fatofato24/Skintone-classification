@@ -1,0 +1,58 @@
+# SkinToneNet baseline (ViT-S/16, full-image input, 10 MST classes) -- reproduction of Matias et al. 2026.
+# Values marked [PAPER] come from the paper. Values marked [ASSUMED] are NOT reported in the paper
+# (it only says hyper-parameters were grid-searched over batch size, augmentation, split protocol,
+# optimizer, LR schedule and loss) -- treat them as our starting point and report them as such.
+name: vit_small_baseline
+seed: 42
+output_dir: runs
+
+data:
+  image_root: data/images/full      # [ADJUST] folder holding the full-image crops from the Drive download
+  path_column: paths                # [ADJUST] column in the CSV with the path relative to image_root
+  splits_dir: data/splits_ours/ind  # created by scripts/make_splits.py ([PAPER] IND protocol)
+  train_split: holdout_train        # train on 64% of identities, select on the 16% validation identities
+  val_split: holdout_val
+  test_split: test                  # 20% held-out identities, used once at the end
+
+model:
+  arch: vit_small_patch16_224       # [PAPER] ViT-S/16
+  pretrained: true                  # [ASSUMED] ImageNet weights from timm (paper: "standard ViT-S/16 ... fine-tunes")
+  finetune: full                    # [PAPER] full fine-tuning was among the options; best reported model is fine-tuned
+  img_size: 224                     # [ASSUMED] "resized to the required resolution of each architecture"
+  drop_path: 0.0                    # [ASSUMED]
+
+train:
+  loss: ce                          # [PAPER] CE / weighted_ce / ordinal_ce were compared; baseline = plain CE (verify against paper's best)
+  ordinal_mode: argmax              # [ASSUMED] only used by ordinal_ce
+  optimizer: adamw                  # [ASSUMED] paper searched optimizers without naming the winner
+  lr: 5.0e-5                        # [ASSUMED]
+  weight_decay: 0.05                # [ASSUMED]
+  batch_size: 64                    # [ASSUMED]
+  epochs: 40                        # [ASSUMED]
+  lr_patience: 3                    # [ASSUMED] ReduceLROnPlateau on the validation metric
+  lr_factor: 0.5                    # [ASSUMED]
+  early_stop_patience: 8            # [ASSUMED]
+  select_metric: wooacc             # [ASSUMED] model selection metric on validation (bacc is the alternative)
+  amp: true
+  grad_clip: 1.0
+  num_workers: 4
+
+# [ASSUMED] magnitudes: the paper lists the augmentation TYPES only.
+augment:
+  hflip: 0.5
+  vflip: 0.0
+  affine: 0.7
+  rotate: 15
+  translate: 0.1
+  scale: [0.9, 1.1]
+  brightness_contrast: 0.5
+  hue_sat: 0.3
+  noise: 0.2
+  blur: 0.2
+  grid_shuffle: 0.0
+  coarse_dropout: 0.3
+
+# Optional out-of-domain sets (need licensed access; CSV with columns paths,class). Evaluation only.
+external: []
+#  - {name: mste, csv: data/external/mste.csv, image_root: data/external/mste}
+#  - {name: ccv2, csv: data/external/ccv2.csv, image_root: data/external/ccv2}

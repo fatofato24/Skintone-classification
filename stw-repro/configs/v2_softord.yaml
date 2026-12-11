@@ -1,0 +1,6 @@
+# V2: V0 + Gaussian soft ordinal labels (sigma = 1 MST level). Tests H4.
+base: base_colab.yaml
+name: v2_softord
+train:
+  loss: soft_ordinal
+  soft_sigma: 1.0
