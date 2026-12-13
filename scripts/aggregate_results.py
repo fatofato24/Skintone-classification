@@ -12,8 +12,13 @@ import json
 import os
 import re
 
+import sys
+
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from stw import evalstats as ES  # noqa: E402
 
 BASELINE = "v0_baseline"
 COLS = [  # (column, label, lower_is_better)
@@ -82,6 +87,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs-root", required=True)
     ap.add_argument("--out", default="results/summary")
+    ap.add_argument("--bootstrap", type=int, default=2000, help="bootstrap samples of test people (0 = skip groups/intervals)")
+    ap.add_argument("--baseline", default=BASELINE)
     a = ap.parse_args()
     df = collect(a.runs_root)
     if df.empty:
@@ -92,6 +99,18 @@ def main():
     open(a.out + ".md", "w").write(md + "\n")
     print(md)
     print(f"\n-> {a.out}.csv / {a.out}.md")
+    if a.bootstrap > 0:
+        tables = {}
+        for _, row in df.iterrows():
+            pp = os.path.join(row["run_dir"], "preds_test.csv")
+            if os.path.exists(pp):
+                tables.setdefault(row["variant"], []).append(ES.person_tables(pd.read_csv(pp)))
+        if tables:
+            res = ES.bootstrap(tables, a.bootstrap)
+            rep = ES.report_markdown(res, a.baseline)
+            open(a.out + "_groups.md", "w").write(rep)
+            print("\n" + rep)
+            print(f"-> {a.out}_groups.md")
 
 
 if __name__ == "__main__":
